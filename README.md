@@ -99,6 +99,9 @@ Buka `https://foodtrace.domain-anda.co.id` (web) dan `https://foodtrace.domain-a
 Halaman login menampilkan daftar ini (klik untuk masuk). Saat go-live: set `FOODTRACE_DEMO=false`, ganti semua password,
 lalu jalankan `php artisan config:cache`.
 
+### Halaman depan
+Alamat utama (`/`) menampilkan halaman pengenalan FoodTrace untuk pengunjung yang belum masuk (juga di `/tentang`). Pengguna yang sudah masuk langsung ke dasbor.
+
 ### Pembaruan dari versi sebelumnya
 Setelah menimpa file dari zip pembaruan, jalankan `php artisan migrate --force` supaya tabel baru (misalnya checklist Implementasi Cabang) terbentuk,
 lalu `php artisan optimize:clear && php artisan config:cache && php artisan route:cache && php artisan view:cache`.
