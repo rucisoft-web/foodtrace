@@ -30,6 +30,10 @@ FoodTrace adalah sistem gudang (WMS) untuk perusahaan makanan berpendingin Indog
 
 Dokumen konsep lengkap tersedia terpisah (Konsep FoodTrace).
 MD,
+        'shots' => [
+            'dashboard' => 'Dasbor: stok, kedaluwarsa, suhu, dan status dokumen',
+            'trace.index' => 'Lacak lot maju dan mundur',
+        ],
     ],
     'largo' => [
         'title' => 'Perbedaan dengan LARGO',
@@ -79,6 +83,10 @@ Di aplikasi, semua menu dan fungsi tambahan diberi label **BARU** berwarna merah
 2. Lanjutkan dengan fungsi BARU satu per satu, gunakan label BARU sebagai penanda.
 3. Gunakan akun simulasi per peran di halaman login untuk latihan.
 MD,
+        'shots' => [
+            'hh.menu' => 'Menu handheld: menu bertanda BARU adalah tambahan FoodTrace',
+            'dashboard' => 'Menu samping web dengan label BARU',
+        ],
     ],
     'peran' => [
         'title' => 'Peran dan akun',
@@ -89,6 +97,10 @@ Peran lapangan (Operator Handheld, Checker, Sopir) setelah login langsung diarah
 
 Untuk simulasi, halaman login menampilkan daftar akun per peran. Klik salah satu untuk masuk dengan password sementara. Matikan daftar ini di server produksi dengan `FOODTRACE_DEMO=false` di file `.env`.
 MD,
+        'shots' => [
+            'login' => 'Halaman Masuk dengan akun simulasi per peran',
+            'master.users' => 'Daftar peran dan pengguna',
+        ],
     ],
     'inbound' => [
         'title' => 'Alur inbound',
@@ -101,6 +113,16 @@ MD,
    - Sistem menolak lokasi dengan zona suhu yang salah atau lokasi halal untuk barang non-halal.
 5. **Close Inbound Doc.** Admin menutup dokumen setelah semua LPN di-putaway. Goods Receipt masuk antrean SAP.
 MD,
+        'shots' => [
+            'inbound.index' => 'Daftar Dokumen Inbound',
+            'inbound.show' => 'Detail inbound: Set Area dan Close Inbound Doc',
+            'hh.receiving' => 'Handheld: pilih dokumen receiving',
+            'hh.receiving.doc' => 'Handheld: dock, suhu kontainer, pilih item',
+            'hh.tally' => 'Handheld: Tally satu palet',
+            'print.label' => 'Label LPN yang ditempel di palet',
+            'hh.putaway' => 'Handheld: Put Away',
+            'inbound.putaway-logs' => 'Putaway Logs',
+        ],
     ],
     'outbound' => [
         'title' => 'Alur outbound',
@@ -112,6 +134,16 @@ MD,
 5. **Loading di handheld.** Isi nomor kendaraan, sopir, suhu box, lalu Loading Complete. Goods Issue masuk antrean SAP. Surat jalan bisa dicetak dari Detail Outbound.
 6. **POD.** Sopir mengonfirmasi serah terima di handheld (nama penerima, catatan).
 MD,
+        'shots' => [
+            'outbound.index' => 'Daftar Dokumen Outbound',
+            'outbound.show' => 'Detail outbound dan Alokasi FEFO',
+            'print.picking' => 'Picking List',
+            'hh.picking.doc' => 'Handheld: Picking (tote, LPN, staging)',
+            'hh.checker.doc' => 'Handheld: Checker',
+            'hh.loading.doc' => 'Handheld: Loading',
+            'print.delivery' => 'Surat Jalan',
+            'hh.pod.doc' => 'Handheld: Serah Terima (POD)',
+        ],
     ],
     'stok' => [
         'title' => 'Stok, opname, dan recall',
@@ -131,6 +163,14 @@ Supervisor membuat opname per zona. Operator menghitung di handheld tanpa meliha
 ### Recall
 Buka **Lacak Lot & Recall**, masukkan lot. Lihat asal (PO, pemasok, kontainer, PIB) dan pelanggan penerima. Tekan **Recall** untuk menahan semua palet lot itu sekaligus.
 MD,
+        'shots' => [
+            'stock.lpns' => 'Stok per LPN',
+            'stock.show' => 'Detail LPN, ubah status, dan riwayat',
+            'stock.summary' => 'Ringkasan stok per status',
+            'counts.show' => 'Persetujuan stock opname',
+            'hh.count.doc' => 'Handheld: hitung opname',
+            'trace.index' => 'Lacak Lot & Recall',
+        ],
     ],
     'handheld' => [
         'title' => 'Handheld (/hh)',
@@ -143,6 +183,14 @@ Layar handheld tersedia di alamat khusus **/hh** (misal `https://foodtrace.domai
 
 Scanner bawaan handheld bekerja seperti keyboard: arahkan kursor ke kolom scan, tekan tombol scan, data masuk dan Enter otomatis.
 MD,
+        'shots' => [
+            'hh.settings' => 'Pengaturan URL server dan IP printer',
+            'hh.login' => 'Login handheld',
+            'hh.menu' => 'Menu utama',
+            'hh.inquiry' => 'Cek LPN',
+            'hh.move' => 'Pindah Lokasi',
+            'hh.status' => 'Ubah Status',
+        ],
     ],
     'sap' => [
         'title' => 'Integrasi SAP',
@@ -160,5 +208,9 @@ FoodTrace menerima SO dan PO dari SAP Business One dalam format JSON yang **sama
 - Tanggal format MM/DD/YYYY.
 - Idempoten: kiriman dengan isi sama dicatat *duplicate*; perubahan SO/PO ditolak bila gudang sudah mulai memproses.
 MD,
+        'shots' => [
+            'sap.index' => 'Log integrasi SAP',
+            'sap.show' => 'Isi JSON pesan SAP',
+        ],
     ],
 ];

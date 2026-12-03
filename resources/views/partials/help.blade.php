@@ -1,6 +1,10 @@
 <aside class="help-panel" id="help" aria-label="Bantuan">
   <header><h3>Bantuan: {{ $help['title'] ?? 'Layar ini' }}</h3><button onclick="document.getElementById('help').classList.remove('open')" aria-label="Tutup">×</button></header>
   <div class="body">
+    @php $shot = 'img/guide/'.Route::currentRouteName().'.jpg'; @endphp
+    @if (file_exists(public_path($shot)))
+      <a href="{{ asset($shot) }}" target="_blank" title="Perbesar"><img src="{{ asset($shot) }}" alt="Contoh layar" style="width:100%;border:1px solid var(--line);border-radius:8px;margin-bottom:8px"></a>
+    @endif
     @if ($help)
       <p>
         @if (!empty($help['largo']))<span class="largo-tag">Di LARGO: {{ $help['largo'] }}</span>
