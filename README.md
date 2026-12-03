@@ -46,8 +46,8 @@ Unggah `foodtrace-fase1.zip` ke folder home lewat *File Manager*, lalu buka **Te
 
 ```bash
 cd ~
-unzip -q foodtrace-fase1.zip -d foodtrace
-cd foodtrace
+unzip -q foodtrace-fase1.zip      # membuat folder ~/foodtrace
+cd ~/foodtrace
 php -v                       # harus 8.3+. Jika masih versi lama, pakai: /opt/cpanel/ea-php83/root/usr/bin/php
 ```
 
@@ -115,7 +115,8 @@ Aplikasi terbuka di `https://domain-anda.co.id/foodtrace` (isi `APP_URL` sesuai 
 ### Pembaruan versi
 ```bash
 cd ~/foodtrace
-unzip -oq ~/foodtrace-versi-baru.zip -d ~/foodtrace
+cp .env ~/foodtrace.env.bak       # simpan konfigurasi
+cd ~ && unzip -oq ~/foodtrace-versi-baru.zip && cd ~/foodtrace
 php artisan migrate --force
 php artisan config:cache && php artisan route:cache && php artisan view:cache
 ```
