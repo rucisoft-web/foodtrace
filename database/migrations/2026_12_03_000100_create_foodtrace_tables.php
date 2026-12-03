@@ -15,7 +15,7 @@ return new class extends Migration
     {
         Schema::create('companies', function (Blueprint $t) {
             $t->id();
-            $t->string('code', 20)->unique();          // kode SAP, mis. 08-SARKUL
+            $t->string('code', 20)->unique();          // kode SAP, mis. 01-IGU
             $t->string('name');
             $t->string('business_type', 20)->default('distributor'); // distributor|retail|resto
             $t->string('city')->nullable();

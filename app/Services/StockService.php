@@ -182,6 +182,11 @@ class StockService
                         break;
                     }
                     $have = $item->catch_weight ? (float) $lpn->weight_kg : (float) $lpn->qty;
+                    if ($have - $need > 0.0005 && $have > 0) {
+                        // Sama seperti LARGO: ambil sebagian palet. Sisa tetap di LPN induk.
+                        $lpn = $this->split($lpn, $need, $doc->doc_no);
+                        $have = $need;
+                    }
                     Pick::create([
                         'outbound_line_id' => $line->id,
                         'lpn_id' => $lpn->id,
@@ -207,11 +212,49 @@ class StockService
         });
     }
 
+    /**
+     * Pecah LPN: buat LPN anak berisi $need (berat untuk barang catch weight,
+     * jumlah untuk barang lain). Lot, tanggal, dan lokasi ikut induk.
+     */
+    public function split(Lpn $lpn, float $need, ?string $ref = null): Lpn
+    {
+        $item = $lpn->item;
+        $have = $item->catch_weight ? (float) $lpn->weight_kg : (float) $lpn->qty;
+        $ratio = $have > 0 ? $need / $have : 0;
+        if ($item->catch_weight) {
+            $weight = round($need, 3);
+            $qty = (float) $lpn->qty > 0 ? min((float) $lpn->qty, max(1, round((float) $lpn->qty * $ratio))) : 0;
+        } else {
+            $qty = round($need, 3);
+            $weight = round((float) $lpn->weight_kg * $ratio, 3);
+        }
+        $n = Lpn::where('parent_lpn_id', $lpn->id)->count() + 1;
+        $child = $lpn->replicate(['created_at', 'updated_at']);
+        $child->fill(['lpn_no' => $lpn->lpn_no.'-'.$n, 'qty' => $qty, 'weight_kg' => $weight, 'parent_lpn_id' => $lpn->id]);
+        $child->save();
+        $lpn->update(['qty' => max(0, (float) $lpn->qty - $qty), 'weight_kg' => max(0, round((float) $lpn->weight_kg - $weight, 3))]);
+        $this->log($child, 'SPLIT', ['to_location_id' => $child->location_id, 'to_status' => $child->status, 'ref_no' => $ref, 'note' => 'Pecah dari '.$lpn->lpn_no]);
+        $this->log($lpn, 'SPLIT', ['qty' => -$qty, 'weight_kg' => -$weight, 'ref_no' => $ref, 'note' => 'Sebagian dipindah ke '.$child->lpn_no]);
+
+        return $child;
+    }
+
+    /** LPN yang dipindai cocok dengan LPN tugas, atau dengan palet induknya. */
+    public function scanMatches(Lpn $lpn, string $scanned): bool
+    {
+        $scanned = trim($scanned);
+        if ($lpn->lpn_no === $scanned) {
+            return true;
+        }
+
+        return $lpn->parent_lpn_id && Lpn::whereKey($lpn->parent_lpn_id)->value('lpn_no') === $scanned;
+    }
+
     /** Picking di handheld: scan LPN yang sesuai tugas, lalu ke staging. */
     public function pick(Pick $pick, string $scannedLpn, Location $staging, ?string $tote = null): Pick
     {
         $lpn = $pick->lpn;
-        if ($lpn->lpn_no !== $scannedLpn) {
+        if (! $this->scanMatches($lpn, $scannedLpn)) {
             throw new RuntimeException("LPN yang dipindai ({$scannedLpn}) bukan LPN tugas ini ({$lpn->lpn_no}).");
         }
         if ($staging->type !== 'staging') {
@@ -236,7 +279,7 @@ class StockService
 
     public function check(Pick $pick, string $scannedLpn): Pick
     {
-        if ($pick->lpn->lpn_no !== $scannedLpn) {
+        if (! $this->scanMatches($pick->lpn, $scannedLpn)) {
             throw new RuntimeException('LPN tidak cocok dengan hasil picking.');
         }
         if ($pick->status !== 'PICKED') {

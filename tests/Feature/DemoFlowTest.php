@@ -27,10 +27,10 @@ class DemoFlowTest extends TestCase
 
     public function test_login_page_lists_demo_accounts_and_login_works(): void
     {
-        $this->get('/login')->assertOk()->assertSee('admin.sarkul')->assertSee('Operator Handheld');
-        $this->post('/login', ['username' => 'admin.sarkul', 'password' => config('foodtrace.demo_password')])->assertRedirect(route('dashboard'));
+        $this->get('/login')->assertOk()->assertSee('admin.igu')->assertSee('Operator Handheld');
+        $this->post('/login', ['username' => 'admin.igu', 'password' => config('foodtrace.demo_password')])->assertRedirect(route('dashboard'));
         $this->post('/logout');
-        $this->post('/login', ['username' => 'operator1.sarkul', 'password' => config('foodtrace.demo_password')])->assertRedirect(route('hh.menu'));
+        $this->post('/login', ['username' => 'operator1.igu', 'password' => config('foodtrace.demo_password')])->assertRedirect(route('hh.menu'));
     }
 
     public function test_every_web_screen_renders_for_admin(): void
@@ -40,7 +40,7 @@ class DemoFlowTest extends TestCase
         $lpn = Lpn::first();
         $urls = ['/dasbor', '/master/barang', '/master/lokasi', '/master/mitra', '/master/pengguna', '/inbound', '/inbound/putaway-logs', '/inbound/1',
             '/outbound', '/outbound/picking', "/outbound/{$out->id}", "/outbound/{$out->id}/picking-list", "/outbound/{$out->id}/surat-jalan",
-            '/stok/lpn', "/stok/lpn/{$lpn->id}", "/stok/lpn/{$lpn->id}/label", '/stok/ringkasan', '/stok/mutasi',
+            '/stok/lpn', "/stok/lpn/{$lpn->id}", "/stok/lpn/{$lpn->id}/label", '/stok/ringkasan', '/stok/mutasi', '/stok/lokasi', '/stok/lokasi?mode=lokasi', '/stok/lokasi?mode=lokasi&kosong=1&zone=FROZEN',
             '/opname', '/opname/1', '/lacak?lot='.$lpn->lot_no, '/integrasi-sap', '/integrasi-sap/1', '/panduan', '/panduan/largo', '/panduan/layar'];
         foreach ($urls as $u) {
             $this->actingAs($admin)->get($u)->assertOk();
@@ -66,7 +66,7 @@ class DemoFlowTest extends TestCase
 
     public function test_fefo_allocation_respects_customer_shelf_life(): void
     {
-        $doc = OutboundDoc::where('status', 'open')->whereHas('customer', fn ($q) => $q->where('code', 'C-HTL-SHANGRI'))->firstOrFail();
+        $doc = OutboundDoc::where('status', 'open')->whereHas('customer', fn ($q) => $q->where('min_shelf_days', '>', 0))->firstOrFail();
         $this->actingAs($this->user('outbound'))->post("/outbound/{$doc->id}/allocate")->assertRedirect();
         $minExp = now()->addDays($doc->customer->min_shelf_days)->startOfDay();
         foreach ($doc->picks()->with('lpn')->get() as $pick) {
@@ -79,7 +79,7 @@ class DemoFlowTest extends TestCase
         $doc = OutboundDoc::where('status', 'allocated')->firstOrFail();
         $op = $this->user('operator');
         foreach ($doc->picks()->with('lpn')->get() as $pick) {
-            $this->actingAs($op)->post("/hh/picking/{$doc->id}", ['lpn' => $pick->lpn->lpn_no, 'staging' => 'STG-01'])->assertRedirect();
+            $this->actingAs($op)->post("/hh/picking/{$doc->id}", ['lpn' => $pick->lpn->lpn_no, 'staging' => 'G2-LANTAI'])->assertRedirect();
         }
         $this->assertSame('picked', $doc->refresh()->status);
 
@@ -98,22 +98,22 @@ class DemoFlowTest extends TestCase
     {
         $doc = OutboundDoc::where('status', 'allocated')->firstOrFail();
         $other = Lpn::where('status', 'AVAILABLE')->first();
-        $this->actingAs($this->user('operator'))->post("/hh/picking/{$doc->id}", ['lpn' => $other->lpn_no, 'staging' => 'STG-01'])->assertSessionHas('err');
+        $this->actingAs($this->user('operator'))->post("/hh/picking/{$doc->id}", ['lpn' => $other->lpn_no, 'staging' => 'G2-LANTAI'])->assertSessionHas('err');
         $this->assertSame('AVAILABLE', $other->refresh()->status);
     }
 
     public function test_putaway_rejects_wrong_temperature_zone(): void
     {
         $lpn = Lpn::where('status', 'AVAILABLE')->whereHas('item', fn ($q) => $q->where('temp_class', 'frozen'))->firstOrFail();
-        $this->actingAs($this->user('operator'))->post('/hh/pindah', ['lpn' => $lpn->lpn_no, 'location' => 'CH-A-01-1'])->assertSessionHas('err');
-        $this->actingAs($this->user('operator'))->post('/hh/pindah', ['lpn' => $lpn->lpn_no, 'location' => 'FR-D-06-2'])->assertSessionHas('ok');
-        $this->assertSame('FR-D-06-2', $lpn->refresh()->location->code);
+        $this->actingAs($this->user('operator'))->post('/hh/pindah', ['lpn' => $lpn->lpn_no, 'location' => 'AR2-02-D'])->assertSessionHas('err');
+        $this->actingAs($this->user('operator'))->post('/hh/pindah', ['lpn' => $lpn->lpn_no, 'location' => '2-1-06-A1'])->assertSessionHas('ok');
+        $this->assertSame('2-1-06-A1', $lpn->refresh()->location->code);
     }
 
     public function test_tally_out_of_range_temperature_goes_to_hold(): void
     {
         $doc = \App\Models\InboundDoc::where('status', 'open')->firstOrFail();
-        $doc->update(['dock_location_id' => Location::where('code', 'DOCK-01')->first()->id, 'arrival_temp' => -19]);
+        $doc->update(['dock_location_id' => Location::where('code', 'DOCK-G1')->first()->id, 'arrival_temp' => -19]);
         $line = $doc->lines()->with('item')->get()->first(fn ($l) => $l->item->temp_class === 'frozen');
         $this->actingAs($this->user('operator'))->post("/hh/receiving/{$doc->id}/tally/{$line->id}", [
             'lot_no' => 'TEST-1', 'exp_date' => now()->addYear()->toDateString(), 'qty' => 10, 'weight_kg' => 250, 'temp' => -5,
@@ -126,6 +126,31 @@ class DemoFlowTest extends TestCase
         $lpn = Lpn::where('status', 'AVAILABLE')->firstOrFail();
         $this->actingAs($this->user('manajer'))->post('/lacak/recall', ['lot' => $lpn->lot_no, 'reason' => 'Uji recall'])->assertRedirect();
         $this->assertSame(0, Lpn::where('lot_no', $lpn->lot_no)->where('status', 'AVAILABLE')->count());
+    }
+
+    public function test_largo_snapshot_is_loaded(): void
+    {
+        $this->assertDatabaseHas('lpns', ['lpn_no' => 'LPN-111225598205', 'lot_no' => '111225598205']);
+        $this->assertDatabaseHas('outbound_docs', ['doc_no' => '01-IGU-SOR-261202442', 'status' => 'delivered', 'shipping_group' => 'SELATAN 2C']);
+        $this->assertSame(70, OutboundDoc::count());
+        $this->assertDatabaseHas('sap_messages', ['status' => 'error', 'doc_key' => '13:99901']);
+        $this->assertDatabaseMissing('sap_messages', ['status' => 'error', 'doc_type' => 'SO']);
+    }
+
+    public function test_stock_by_location_both_directions(): void
+    {
+        $admin = $this->user('admin');
+        $this->actingAs($admin)->get('/stok/lokasi?mode=barang&item=AUS2SWF008')->assertOk()->assertSee('2-6-08-F2')->assertSee('LPN-111225598205');
+        $this->actingAs($admin)->get('/stok/lokasi?mode=lokasi&loc=2-6-08-F2')->assertOk()->assertSee('AUS2SWF008')->assertSee('US FRZ CH 123A SHORT RIB B/IN');
+        $this->actingAs($admin)->get('/stok/lokasi?mode=barang&q=SHORT')->assertOk()->assertSee('AUS2SWF038');
+    }
+
+    public function test_partial_allocation_splits_lpn(): void
+    {
+        $child = Lpn::whereNotNull('parent_lpn_id')->where('status', 'ALLOCATED')->firstOrFail();
+        $parent = Lpn::findOrFail($child->parent_lpn_id);
+        $this->assertSame($child->lot_no, $parent->lot_no);
+        $this->assertStringStartsWith($parent->lpn_no.'-', $child->lpn_no);
     }
 
     public function test_count_approval_adjusts_stock(): void

@@ -1,7 +1,7 @@
 # FoodTrace
 
 Sistem gudang (WMS) untuk perusahaan makanan berpendingin Indoguna Group: distributor, retail, dan resto.
-Fase 1: **PT Sarana Kulina Inti Sejahtera (08-SARKUL)**.
+Fase 1: **PT Indoguna Utama (01-IGU)**.
 
 - Laravel 13, PHP 8.3+, MySQL 8 / MariaDB 10.6+
 - Bahasa Indonesia
@@ -65,7 +65,7 @@ APP_URL=https://foodtrace.domain-anda.co.id
 DB_DATABASE=cpaneluser_foodtrace
 DB_USERNAME=cpaneluser_ft
 DB_PASSWORD=password-database
-SAP_TOKEN_08_SARKUL=token-acak-panjang
+SAP_TOKEN_01_IGU=token-acak-panjang
 ```
 Simpan (Ctrl+O, Enter, Ctrl+X).
 
@@ -85,16 +85,16 @@ Buka `https://foodtrace.domain-anda.co.id` (web) dan `https://foodtrace.domain-a
 
 | Peran | Username |
 |---|---|
-| Administrator Sistem | `admin.sarkul` |
-| Manajer Gudang | `manajer.sarkul` |
-| Supervisor Gudang | `spv.sarkul` |
-| Admin Inbound | `inbound.sarkul` |
-| Admin Outbound | `outbound.sarkul` |
-| Petugas QC | `qc.sarkul` |
-| Operator Handheld | `operator1.sarkul`, `operator2.sarkul` |
-| Checker | `checker.sarkul` |
-| Sopir | `sopir.sarkul` |
-| Auditor (lihat saja) | `auditor.sarkul` |
+| Administrator Sistem | `admin.igu` |
+| Manajer Gudang | `manajer.igu` |
+| Supervisor Gudang | `spv.igu` |
+| Admin Inbound | `inbound.igu` |
+| Admin Outbound | `outbound.igu` |
+| Petugas QC | `qc.igu` |
+| Operator Handheld | `operator1.igu`, `operator2.igu` |
+| Checker | `checker.igu` |
+| Sopir | `sopir.igu` |
+| Auditor (lihat saja) | `auditor.igu` |
 
 Halaman login menampilkan daftar ini (klik untuk masuk). Saat go-live: set `FOODTRACE_DEMO=false`, ganti semua password,
 lalu jalankan `php artisan config:cache`.
@@ -103,7 +103,8 @@ lalu jalankan `php artisan config:cache`.
 ```bash
 php artisan migrate:fresh --seed --force
 ```
-Tanggal demo dibuat relatif terhadap hari ini, jadi data selalu tampak baru setelah diulang.
+Data demo adalah cuplikan LARGO gudang Pondok Bambu tanggal 03/12/2026 (barang, lokasi, LPN, 70 SO, 14 PO), jadi bisa dibandingkan langsung dengan LARGO.
+Bila diulang di hari lain, semua tanggal digeser ke hari itu supaya tetap tampak "hari ini". Rincian ada di `CATATAN.md`.
 
 ### Jika tidak bisa membuat subdomain dengan document root `public`
 Letakkan aplikasi di `~/foodtrace`, lalu tautkan folder publik:
@@ -123,7 +124,7 @@ php artisan config:cache && php artisan route:cache && php artisan view:cache
 
 ## API SAP
 
-Header: `Authorization: Bearer <SAP_TOKEN_08_SARKUL>`, `Content-Type: application/json`.
+Header: `Authorization: Bearer <SAP_TOKEN_01_IGU>`, `Content-Type: application/json`.
 
 | Metode | Endpoint | Fungsi |
 |---|---|---|
@@ -139,7 +140,7 @@ curl -X POST https://foodtrace.domain-anda.co.id/api/v1/sap/documents \
   -H "Authorization: Bearer token-anda" -H "Content-Type: application/json" \
   -d @tests/fixtures/SOR-261206082.json
 ```
-(File contoh berasal dari 01-IGU, jadi akan ditolak oleh 08-SARKUL dengan pesan "Dokumen untuk 01-IGU". Ubah `warehouse` dan `owner` menjadi `08-SARKUL` untuk uji.)
+(File contoh adalah dokumen SAP asli 01-IGU, jadi bisa langsung dipakai untuk uji.)
 
 ## Pengembangan
 

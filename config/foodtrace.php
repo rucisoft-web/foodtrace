@@ -8,7 +8,7 @@ return [
 
     // Token untuk API SAP (header: Authorization: Bearer <token>), per company code.
     'sap_tokens' => [
-        '08-SARKUL' => env('SAP_TOKEN_08_SARKUL', 'demo-sap-token-sarkul'),
+        '01-IGU' => env('SAP_TOKEN_01_IGU', 'demo-sap-token-igu'),
     ],
 
     // Peringatan kedaluwarsa (hari).
@@ -87,6 +87,7 @@ return [
         ['label' => 'Inventori', 'icon' => '▤', 'children' => [
             ['label' => 'Stok per LPN', 'route' => 'stock.lpns', 'perm' => 'stock'],
             ['label' => 'Ringkasan Stok', 'route' => 'stock.summary', 'perm' => 'stock'],
+            ['label' => 'Stok per Lokasi', 'route' => 'stock.locations', 'perm' => 'stock', 'new' => true],
             ['label' => 'Mutasi Stok', 'route' => 'stock.movements', 'perm' => 'stock'],
             ['label' => 'Stock Opname', 'route' => 'counts.index', 'perm' => 'count'],
             ['label' => 'Lacak Lot & Recall', 'route' => 'trace.index', 'perm' => 'trace', 'new' => true],

@@ -5,7 +5,7 @@ return [
     'konsep' => [
         'title' => 'Konsep FoodTrace',
         'body' => <<<'MD'
-FoodTrace adalah sistem gudang (WMS) untuk perusahaan makanan berpendingin Indoguna Group: distributor, retail, dan resto. Satu rancangan dipakai seluruh Indonesia dan diterapkan bertahap, dimulai dari **PT Sarana Kulina Inti Sejahtera (08-SARKUL)**.
+FoodTrace adalah sistem gudang (WMS) untuk perusahaan makanan berpendingin Indoguna Group: distributor, retail, dan resto. Satu rancangan dipakai seluruh Indonesia dan diterapkan bertahap, dimulai dari **PT Indoguna Utama (01-IGU)**.
 
 ### Prinsip utama
 
@@ -38,7 +38,7 @@ MD,
     'largo' => [
         'title' => 'Perbedaan dengan LARGO',
         'body' => <<<'MD'
-FoodTrace sengaja dibuat **mirip LARGO** supaya tim yang sudah terbiasa dengan LARGO bisa langsung memakai dan mengajarkannya ke Sarana Kulina dan cabang lain. Istilah, urutan layar handheld, dan nama field dipertahankan.
+FoodTrace sengaja dibuat **mirip LARGO** supaya tim yang sudah terbiasa dengan LARGO bisa langsung memakai dan mengajarkannya ke perusahaan dan cabang lain di grup. Istilah, urutan layar handheld, dan nama field dipertahankan.
 
 Di aplikasi, semua menu dan fungsi tambahan diberi label **BARU** berwarna merah. Tombol bantuan (?) di setiap layar juga menyebutkan padanan menu LARGO-nya.
 
@@ -56,6 +56,7 @@ Di aplikasi, semua menu dan fungsi tambahan diberi label **BARU** berwarna merah
 | Dokumen Inbound, Set Area, Close Inbound Doc, Putaway Logs | Inbound |
 | Dokumen Outbound, Daftar Picking, Picking List, Surat Jalan | Outbound |
 | Stok per LPN, Ringkasan Stok, Mutasi Stok | Inventory |
+| Stok per Lokasi **BARU** (barang → lokasi dan lokasi → barang) | Item Stock by Location (hanya satu arah) |
 | Persetujuan Stock Opname | Inventory Check |
 | Master Barang, Lokasi, Pelanggan & Pemasok, Pengguna | Master Data / Settings |
 
@@ -157,6 +158,9 @@ MD,
 - **Damage**: rusak. Tidak bisa dialokasikan.
 - **On Hand** = semua yang fisiknya masih di gudang.
 
+### Stok per Lokasi (BARU)
+Menu **Stok per Lokasi** menjawab dua pertanyaan harian. Tab **Barang → Lokasi**: pilih barang (mis. AUS2SWF008), terlihat semua lokasi tempat barang itu disimpan beserta LPN, lot, kedaluwarsa, dan status. Tab **Lokasi → Barang**: pilih lokasi (mis. 2-6-08-F2 atau G2-LANTAI), terlihat semua barang di dalamnya. Kode lokasi dan SKU saling bertaut, jadi bisa berpindah arah dengan satu klik.
+
 ### Stock Opname
 Supervisor membuat opname per zona. Operator menghitung di handheld tanpa melihat qty sistem, lalu mengirim. Manajer menyetujui di web; selisih menjadi mutasi ADJUST.
 
@@ -167,6 +171,7 @@ MD,
             'stock.lpns' => 'Stok per LPN',
             'stock.show' => 'Detail LPN, ubah status, dan riwayat',
             'stock.summary' => 'Ringkasan stok per status',
+            'stock.locations' => 'Stok per Lokasi: barang di lokasi mana, lokasi berisi apa',
             'counts.show' => 'Persetujuan stock opname',
             'hh.count.doc' => 'Handheld: hitung opname',
             'trace.index' => 'Lacak Lot & Recall',

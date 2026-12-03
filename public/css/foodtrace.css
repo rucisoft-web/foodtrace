@@ -102,3 +102,9 @@ dl.kv{display:grid;grid-template-columns:160px 1fr;gap:6px 12px;margin:0}dl.kv d
 .hh-item.todo{border-left-color:var(--warn)}
 .hh-item b{display:block}.hh-item small{color:var(--muted)}
 .hh .flash{font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.tab{display:block;padding:10px 16px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--navy);font-weight:600;text-decoration:none}
+.tab .small{display:block;font-weight:400}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}.tab.on .muted{color:#D6DEEB}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}
+.kpis .kpi b{display:block;font-size:22px;color:var(--navy)}

@@ -43,7 +43,7 @@ return [
     ],
     'master.locations' => [
         'title' => 'Master Lokasi', 'largo' => 'Master Data → Location',
-        'concept' => "Peta gudang: setiap rak, pick face, bunker, dock, dan staging punya kode yang dicetak sebagai barcode di lokasi. Format kode: ZONA-LORONG-KOLOM-LEVEL, misal FR-A-01-1.",
+        'concept' => "Peta gudang: setiap rak, pick face, bunker, dock, dan staging punya kode yang dicetak sebagai barcode di lokasi. Kode mengikuti LARGO: rak AREA-LORONG-KOLOM-LEVEL (mis. 2-6-08-F2 di Frozen, AR2-02-D di Chill, 11-16-02-A di Dry), lantai gate (G2-LANTAI) sebagai staging, dan G11-IDENTIFIKASI sebagai area QC.",
         'fields' => [
             'Zona' => 'CHILL, FROZEN, DRY, DOCK, STAGING, QC. Barang hanya boleh ditaruh di zona sesuai kelas suhunya.',
             'Tipe' => 'Rak (penyimpanan), Pick face (ambil eceran), Bunker (cadangan), Dock (bongkar), Outbound Staging (tunggu muat).',
@@ -129,13 +129,20 @@ return [
     ],
     'stock.summary' => [
         'title' => 'Ringkasan Stok', 'largo' => 'Inventory → Stock Summary',
-        'concept' => 'Stok per SKU dalam kg, dipecah per status (enam status URS). Kedaluwarsa terdekat membantu tim sales memprioritaskan penjualan.',
+        'concept' => 'Stok per SKU (kg untuk barang catch weight, satuan untuk barang lain), dipecah per status (enam status URS). Kedaluwarsa terdekat membantu tim sales memprioritaskan penjualan.',
         'fields' => ['Available' => 'Bisa dijual.', 'Dialokasikan / Picked' => 'Sudah dipesan SO.', 'On Hand' => 'Total fisik di gudang.'],
+    ],
+    'stock.locations' => [
+        'title' => 'Stok per Lokasi', 'largo' => null,
+        'concept' => 'Dua arah dalam satu layar. Tab "Barang → Lokasi": pilih satu barang, terlihat semua lokasi tempat barang itu disimpan beserta LPN, lot, kedaluwarsa, dan status. Tab "Lokasi → Barang": pilih satu lokasi (rak, lantai gate, QC), terlihat semua barang dan LPN di dalamnya. LARGO punya Item Stock by Location (satu arah, per barang); layar ini menambah arah sebaliknya dan tautan silang.',
+        'steps' => ['Pilih tab sesuai pertanyaan: "barang ini di mana?" atau "lokasi ini isinya apa?".', 'Ketik SKU/nama barang atau kode lokasi, lalu klik baris yang dicari.', 'Klik kode lokasi untuk melihat isi lokasi itu, atau klik SKU untuk melihat semua lokasi barang itu.', 'Klik nomor LPN untuk detail dan riwayat mutasinya.'],
+        'fields' => ['Lokasi' => 'Kode lokasi seperti di LARGO, mis. 2-6-08-F2 (rak) atau G2-LANTAI (lantai gate).', 'Jumlah LPN' => 'Palet/LPN yang masih ada di gudang (termasuk Receiving yang belum putaway, Hold, Damage).', 'Kg / Qty' => 'Berat untuk barang catch weight; jumlah satuan untuk barang lain.'],
+        'new' => ['Lihat isi satu lokasi (lokasi → barang)', 'Tautan silang barang ⇄ lokasi', 'Saring lokasi per zona dan tampilkan lokasi kosong'],
     ],
     'stock.movements' => [
         'title' => 'Mutasi Stok', 'largo' => 'Inventory → Stock Movement',
         'concept' => 'Jejak audit: setiap perubahan stok tercatat dengan jenis, lokasi, status, jumlah, referensi, dan pengguna. Saldo stok hanya berubah lewat mutasi.',
-        'fields' => ['Jenis' => 'RECEIVE, PUTAWAY, MOVE, PICK, CHECK, LOAD, ADJUST (opname), STATUS.', 'Ref' => 'Nomor dokumen terkait.'],
+        'fields' => ['Jenis' => 'RECEIVE, PUTAWAY, MOVE, SPLIT (pecah palet saat alokasi), PICK, CHECK, LOAD, ADJUST (opname), STATUS.', 'Ref' => 'Nomor dokumen terkait.'],
     ],
     'counts.index' => [
         'title' => 'Stock Opname', 'largo' => 'Inventory → Inventory Check (approval)',

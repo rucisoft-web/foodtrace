@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Item;
+use App\Models\Location;
 use App\Models\Lpn;
 use App\Models\StockMovement;
 use App\Services\StockService;
@@ -61,10 +62,64 @@ class StockController extends Controller
             ->withSum(['lpns as damage_kg' => fn ($q) => $q->where('status', 'DAMAGE')], 'weight_kg')
             ->withSum(['lpns as receiving_kg' => fn ($q) => $q->where('status', 'RECEIVING')], 'weight_kg')
             ->withSum(['lpns as on_hand_kg' => fn ($q) => $q->whereIn('status', Lpn::ON_HAND)], 'weight_kg')
+            ->withSum(['lpns as available_q' => fn ($q) => $q->where('status', 'AVAILABLE')], 'qty')
+            ->withSum(['lpns as allocated_q' => fn ($q) => $q->whereIn('status', ['ALLOCATED', 'PICKED'])], 'qty')
+            ->withSum(['lpns as hold_q' => fn ($q) => $q->where('status', 'HOLD')], 'qty')
+            ->withSum(['lpns as damage_q' => fn ($q) => $q->where('status', 'DAMAGE')], 'qty')
+            ->withSum(['lpns as receiving_q' => fn ($q) => $q->where('status', 'RECEIVING')], 'qty')
+            ->withSum(['lpns as on_hand_q' => fn ($q) => $q->whereIn('status', Lpn::ON_HAND)], 'qty')
             ->withMin(['lpns as nearest_exp' => fn ($q) => $q->whereIn('status', ['AVAILABLE', 'ALLOCATED'])], 'exp_date')
             ->orderBy('sku')->paginate(30)->withQueryString();
 
         return view('stock.summary', compact('rows'));
+    }
+
+    /**
+     * Stok per Lokasi (dua arah): barang tertentu ada di lokasi mana saja,
+     * dan lokasi tertentu berisi barang apa saja.
+     */
+    public function locations(Request $r)
+    {
+        $cid = $this->companyId();
+        $onHand = array_merge(Lpn::ON_HAND, ['RECEIVING']);
+        $base = fn () => Lpn::where('company_id', $cid)->whereIn('status', $onHand)->whereNotNull('location_id');
+        $mode = $r->mode === 'lokasi' ? 'lokasi' : 'barang';
+        $item = $location = null;
+        $lpns = collect();
+
+        if ($mode === 'barang' && $r->item) {
+            $item = Item::where('company_id', $cid)->where('sku', $r->item)->first();
+            if ($item) {
+                $lpns = $base()->where('item_id', $item->id)->with('location')->orderBy('exp_date')->get();
+            }
+        }
+        if ($mode === 'lokasi' && $r->loc) {
+            $location = Location::whereIn('warehouse_id', \App\Models\Warehouse::where('company_id', $cid)->pluck('id'))->where('code', $r->loc)->first();
+            if ($location) {
+                $lpns = $base()->where('location_id', $location->id)->with('item')->orderBy('item_id')->orderBy('exp_date')->get();
+            }
+        }
+
+        // Daftar ringkas untuk dipilih (tanpa pilihan) atau sebagai daftar pencarian.
+        $q = $r->q;
+        $itemList = $mode === 'barang' && ! $item ? Item::where('company_id', $cid)
+            ->when($q, fn ($x) => $x->where(fn ($w) => $w->where('sku', 'like', "%$q%")->orWhere('name', 'like', "%$q%")))
+            ->whereHas('lpns', fn ($l) => $l->whereIn('status', $onHand)->whereNotNull('location_id'))
+            ->withCount(['lpns as lpn_n' => fn ($l) => $l->whereIn('status', $onHand)->whereNotNull('location_id')])
+            ->withCount(['lpns as loc_n' => fn ($l) => $l->whereIn('status', $onHand)->whereNotNull('location_id')->select(\DB::raw('count(distinct location_id)'))])
+            ->withSum(['lpns as kg' => fn ($l) => $l->whereIn('status', $onHand)->whereNotNull('location_id')], 'weight_kg')
+            ->withSum(['lpns as qty' => fn ($l) => $l->whereIn('status', $onHand)->whereNotNull('location_id')], 'qty')
+            ->orderBy('sku')->paginate(30)->withQueryString() : null;
+        $locList = $mode === 'lokasi' && ! $location ? Location::whereIn('warehouse_id', \App\Models\Warehouse::where('company_id', $cid)->pluck('id'))
+            ->when($q, fn ($x) => $x->where('code', 'like', "%$q%"))
+            ->when($r->zone, fn ($x, $z) => $x->where('zone', $z))
+            ->when(! $r->kosong, fn ($x) => $x->whereHas('lpns', fn ($l) => $l->whereIn('status', $onHand)))
+            ->withCount(['lpns as lpn_n' => fn ($l) => $l->whereIn('status', $onHand)])
+            ->withCount(['lpns as item_n' => fn ($l) => $l->whereIn('status', $onHand)->select(\DB::raw('count(distinct item_id)'))])
+            ->withSum(['lpns as kg' => fn ($l) => $l->whereIn('status', $onHand)], 'weight_kg')
+            ->orderBy('zone')->orderBy('code')->paginate(40)->withQueryString() : null;
+
+        return view('stock.locations', compact('mode', 'item', 'location', 'lpns', 'itemList', 'locList'));
     }
 
     public function movements(Request $r)

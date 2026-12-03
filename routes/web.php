@@ -53,6 +53,7 @@ Route::middleware('auth')->group(function () {
         Route::get('lpn/{lpn}/label', [StockController::class, 'label'])->name('label');
         Route::post('lpn/{lpn}/status', [StockController::class, 'status'])->middleware('perm:stock.status')->name('status');
         Route::get('ringkasan', [StockController::class, 'summary'])->name('summary');
+        Route::get('lokasi', [StockController::class, 'locations'])->name('locations');
         Route::get('mutasi', [StockController::class, 'movements'])->name('movements');
     });
 
