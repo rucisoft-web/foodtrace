@@ -1,0 +1,55 @@
+[{
+  "additional_information": [
+    {
+      "doc_entry": "612106209",
+      "vendor_ref_no": "PS0352-03/12/2026",
+      "remarks": "WA",
+      "vessel": "",
+      "container": "",
+      "airways_bill_number": "",
+      "pesawat": "",
+      "vendor_do_no": "",
+      "pib_date": "",
+      "pib_number": "",
+      "tgl_invoice": "",
+      "web_trans_id": "1863199",
+      "web_trans_no": "SOR-261206082",
+      "piece": "0",
+      "payment": ""
+    }
+  ],
+  "items": [
+    {
+      "so_line_no": "0",
+      "so_det_id": "3057425",
+      "del_no": "",
+      "item_code": "DNO5LER002",
+      "item_name": "NW. FRESH SALMON TROUT size 4-5 kg",
+      "cutting_detail": null,
+      "uom_id": "KG",
+      "qty": 75.0000,
+      "remark": "NW. FRESH SALMON TROUT size 4-5 kg 3 CTN ",
+      "brand_desc": "LER-LEROY",
+      "grade": "Salmon / Trout"
+    }
+  ],
+  "number": "01-IGU-SOR-261206082",
+  "outbound_type": "Sales Order",
+  "user": "indogunasap",
+  "id": "",
+  "warehouse": "01-IGU",
+  "owner": "01-IGU",
+  "destination_line_num": null,
+  "destination_code": "PS0352",
+  "destination_outlet": "PT ANUGERAH ANTARI SEJAHTERA",
+  "po_date": "12/03/2026",
+  "delivery_date": "12/03/2026",
+  "shipping_group": "UTARA 2B",
+  "note": "WA",
+  "status": "Open",
+  "priority": "Normal",
+  "period": "12",
+  "week": "49",
+  "year": "2026",
+  "obj_type": "17"
+}]
