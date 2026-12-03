@@ -175,6 +175,7 @@ MD,
             'counts.show' => 'Persetujuan stock opname',
             'hh.count.doc' => 'Handheld: hitung opname',
             'trace.index' => 'Lacak Lot & Recall',
+            'implementation.index' => 'Implementasi Cabang: tahapan, checklist, dan template',
         ],
     ],
     'handheld' => [

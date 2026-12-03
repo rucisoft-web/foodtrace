@@ -10,13 +10,16 @@
 - Tombol bantuan di setiap layar web dan handheld, menu Panduan Pengguna, label BARU untuk fungsi di luar LARGO.
 - **Data demo dari LARGO** (Pondok Bambu, 03/12/2026): 127 barang, 125 lokasi, 288 LPN dengan nomor LPN, exp/mfg, lokasi, dan kontainer asli,
   70 SO dengan nomor, pelanggan, rute, dan status seperti di LARGO, serta 14 PO contoh. Lihat bagian "Data demo" di bawah.
+- Menu **Implementasi Cabang** (BARU): 9 tahap / 43 butir persiapan dengan PIC dan hasil, checklist per perusahaan (dicentang manajer/admin),
+  cetak, dan 6 template CSV (Barang, Lokasi, Pelanggan, Pemasok, Pengguna, Saldo LPN).
 - Menu **Stok per Lokasi** (BARU): barang → lokasi dan lokasi → barang.
 - Alokasi memecah palet (split LPN) bila SO lebih kecil dari isi palet, seperti LARGO. LPN anak bernomor `LPN-induk-1`, lot sama;
   di handheld, operator boleh memindai LPN induk.
 - 21 uji otomatis (`php artisan test`), termasuk contoh JSON SAP asli SO dan PO.
 
 ## Batasan yang perlu diketahui
-1. **Master data belum bisa diubah dari layar.** Barang, pelanggan, dan pemasok datang dari SAP atau seeder; atribut suhu/halal/umur
+1. **Master data belum bisa diubah atau diimpor dari layar.** Template CSV di menu Implementasi Cabang saat ini diimpor oleh tim pusat
+   (dengan skrip seperti seeder data LARGO); layar impor dijadwalkan berikutnya. Barang, pelanggan, dan pemasok datang dari SAP atau seeder; atribut suhu/halal/umur
    simpan dan sisa umur simpan pelanggan saat ini diatur lewat database. Layar edit master dan pengguna dijadwalkan berikutnya.
 2. **Cetak label** saat ini lewat browser (tombol "Lihat label"). Kirim langsung ke IP printer (ZPL ke port 9100) dijadwalkan berikutnya;
    IP printer sudah disimpan di Pengaturan handheld.

@@ -23,7 +23,7 @@ return [
         'manajer' => [
             'label' => 'Manajer Gudang',
             'desc' => 'Memantau dasbor dan KPI, menyetujui opname, recall, dan perubahan status stok.',
-            'permissions' => ['dashboard', 'master', 'inbound', 'outbound', 'stock', 'stock.status', 'count', 'count.approve', 'trace', 'sap', 'guide', 'hh'],
+            'permissions' => ['dashboard', 'master', 'inbound', 'outbound', 'stock', 'stock.status', 'count', 'count.approve', 'trace', 'sap', 'guide', 'impl.manage', 'hh'],
         ],
         'supervisor' => [
             'label' => 'Supervisor Gudang',
@@ -94,5 +94,6 @@ return [
         ]],
         ['label' => 'Integrasi SAP', 'route' => 'sap.index', 'perm' => 'sap', 'new' => true, 'icon' => '⇄'],
         ['label' => 'Panduan Pengguna', 'route' => 'guide.index', 'perm' => 'guide', 'new' => true, 'icon' => '?'],
+        ['label' => 'Implementasi Cabang', 'route' => 'implementation.index', 'perm' => 'guide', 'new' => true, 'icon' => '✓'],
     ],
 ];

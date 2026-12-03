@@ -72,6 +72,9 @@ Route::middleware('auth')->group(function () {
     Route::get('integrasi-sap', [SapLogController::class, 'index'])->middleware('perm:sap')->name('sap.index');
     Route::get('integrasi-sap/{message}', [SapLogController::class, 'show'])->middleware('perm:sap')->name('sap.show');
 
+    Route::get('implementasi', [\App\Http\Controllers\ImplementationController::class, 'index'])->middleware('perm:guide')->name('implementation.index');
+    Route::get('implementasi/template/{name}', [\App\Http\Controllers\ImplementationController::class, 'template'])->middleware('perm:guide')->name('implementation.template');
+    Route::post('implementasi/centang', [\App\Http\Controllers\ImplementationController::class, 'toggle'])->middleware('perm:impl.manage')->name('implementation.toggle');
     Route::get('panduan', [GuideController::class, 'index'])->middleware('perm:guide')->name('guide.index');
     Route::get('panduan/{slug}', [GuideController::class, 'show'])->middleware('perm:guide')->name('guide.show');
 });

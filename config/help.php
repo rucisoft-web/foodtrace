@@ -139,6 +139,13 @@ return [
         'fields' => ['Lokasi' => 'Kode lokasi seperti di LARGO, mis. 2-6-08-F2 (rak) atau G2-LANTAI (lantai gate).', 'Jumlah LPN' => 'Palet/LPN yang masih ada di gudang (termasuk Receiving yang belum putaway, Hold, Damage).', 'Kg / Qty' => 'Berat untuk barang catch weight; jumlah satuan untuk barang lain.'],
         'new' => ['Lihat isi satu lokasi (lokasi → barang)', 'Tautan silang barang ⇄ lokasi', 'Saring lokasi per zona dan tampilkan lokasi kosong'],
     ],
+    'implementation.index' => [
+        'title' => 'Implementasi Cabang', 'largo' => null,
+        'concept' => 'Langkah dan persiapan bagi cabang atau PT dalam grup yang akan memakai FoodTrace, dari pembentukan tim sampai serah terima 30 hari setelah go-live. Setiap butir punya penanggung jawab dan hasil yang diharapkan, dan bisa dicentang supaya kemajuan terlihat.',
+        'steps' => ['Baca tahapan dari atas ke bawah; kolom waktu dihitung terhadap hari go-live (H).', 'Unduh template CSV (Barang, Lokasi, Pelanggan, Pemasok, Pengguna, Saldo LPN), isi di Excel, kirim ke tim pusat.', 'Manajer atau admin mencentang butir yang selesai. Nama dan waktu pencentang tercatat.', 'Gunakan tombol Cetak untuk membawa checklist ke rapat proyek.'],
+        'fields' => ['PIC' => 'Penanggung jawab butir.', 'Hasil' => 'Dokumen atau kondisi yang menandakan butir selesai.', 'Kemajuan' => 'Persentase butir yang sudah dicentang untuk perusahaan yang sedang login.'],
+        'new' => ['Checklist implementasi per perusahaan', 'Template CSV data master dan saldo LPN'],
+    ],
     'stock.movements' => [
         'title' => 'Mutasi Stok', 'largo' => 'Inventory → Stock Movement',
         'concept' => 'Jejak audit: setiap perubahan stok tercatat dengan jenis, lokasi, status, jumlah, referensi, dan pengguna. Saldo stok hanya berubah lewat mutasi.',

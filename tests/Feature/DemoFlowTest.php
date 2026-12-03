@@ -145,6 +145,18 @@ class DemoFlowTest extends TestCase
         $this->actingAs($admin)->get('/stok/lokasi?mode=barang&q=SHORT')->assertOk()->assertSee('AUS2SWF038');
     }
 
+    public function test_branch_implementation_checklist(): void
+    {
+        $this->actingAs($this->user('admin'))->get('/implementasi')->assertOk()->assertSee('Migrasi stok awal')->assertSee('0 dari');
+        $this->actingAs($this->user('admin'))->get('/implementasi/template/saldo_lpn')->assertOk()->assertDownload('template-saldo_lpn.csv');
+        $this->actingAs($this->user('operator'))->post('/implementasi/centang', ['key' => 'p0_sponsor'])->assertForbidden();
+        $this->actingAs($this->user('manajer'))->post('/implementasi/centang', ['key' => 'p0_sponsor'])->assertRedirect();
+        $this->assertDatabaseHas('implementation_checks', ['item_key' => 'p0_sponsor']);
+        $this->actingAs($this->user('manajer'))->get('/implementasi')->assertSee('1 dari');
+        $this->actingAs($this->user('manajer'))->post('/implementasi/centang', ['key' => 'p0_sponsor']);
+        $this->assertDatabaseMissing('implementation_checks', ['item_key' => 'p0_sponsor']);
+    }
+
     public function test_partial_allocation_splits_lpn(): void
     {
         $child = Lpn::whereNotNull('parent_lpn_id')->where('status', 'ALLOCATED')->firstOrFail();
