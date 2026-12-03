@@ -13,6 +13,7 @@
     <h1 style="font-size:38px;margin:16px 0 4px">Food<span style="color:#FF6B6B">Trace</span></h1>
     <div style="letter-spacing:.18em;font-size:12px;color:#C9D5EA">LACAK PANGAN DARI GUDANG KE MEJA</div>
     <p style="max-width:420px;line-height:1.6;margin-top:28px;color:#E6ECF7">Sistem gudang untuk distributor, retail, dan resto makanan berpendingin Indoguna Group. Setiap palet (LPN) membawa lot, tanggal kedaluwarsa, berat, dan suhu dari penerimaan sampai pelanggan.</p>
+    <p style="margin-top:24px"><a href="{{ route('landing') }}" style="color:#fff;font-weight:600">Kenali FoodTrace: masalah, solusi, dan cara implementasi →</a></p>
     <p style="font-size:12px;color:#9FB3D6;margin-top:40px">Operator gudang: buka <b>{{ url('/hh') }}</b> di handheld.</p>
   </div>
   <div class="login-right">

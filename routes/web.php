@@ -13,12 +13,13 @@ use App\Http\Controllers\StockController;
 use App\Http\Controllers\TraceController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/', [\App\Http\Controllers\LandingController::class, 'index'])->name('home');
+Route::get('/tentang', [\App\Http\Controllers\LandingController::class, 'index'])->name('landing');
 Route::get('/login', [AuthController::class, 'show'])->name('login');
 Route::post('/login', [AuthController::class, 'login']);
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 
 Route::middleware('auth')->group(function () {
-    Route::get('/', [DashboardController::class, 'index'])->name('home');
     Route::get('/dasbor', [DashboardController::class, 'index'])->middleware('perm:dashboard')->name('dashboard');
 
     Route::middleware('perm:master')->prefix('master')->name('master.')->group(function () {

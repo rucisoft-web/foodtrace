@@ -157,6 +157,14 @@ class DemoFlowTest extends TestCase
         $this->assertDatabaseMissing('implementation_checks', ['item_key' => 'p0_sponsor']);
     }
 
+    public function test_landing_page_for_guests_and_dashboard_for_users(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Masalah yang sering terjadi')->assertSee('Apa penyebabnya?')->assertSee('Solusi yang ditawarkan FoodTrace')->assertSee('Cara mengimplementasikan')->assertSee('LPN per kelas suhu');
+        $this->actingAs($this->user('manajer'))->get('/')->assertOk()->assertSee('Peringatan kedaluwarsa');
+        $this->actingAs($this->user('manajer'))->get('/tentang')->assertOk()->assertSee('Tanya jawab');
+        $this->actingAs($this->user('operator'))->get('/')->assertRedirect(route('hh.menu'));
+    }
+
     public function test_partial_allocation_splits_lpn(): void
     {
         $child = Lpn::whereNotNull('parent_lpn_id')->where('status', 'ALLOCATED')->firstOrFail();
